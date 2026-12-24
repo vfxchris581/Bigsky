@@ -14,7 +14,7 @@ Version 0.9.0. "Tested" means covered by an automated test that passes.
 | VST3 | Passes pluginval level 10 on Linux; CI runs level 8 on macOS and Windows |
 | Standalone app | Builds and starts; live audio input not tested on hardware |
 | Interface | Implemented; drawing tested for all engines |
-| macOS and Windows builds, DMG, installer | Built and test-installed by GitHub Actions; see the latest run |
+| macOS and Windows builds, DMG, installer | Intel, Apple Silicon, universal and Windows x64 all pass every test, pluginval and an install check on GitHub Actions |
 
 ## Not done
 - **Listening tests** by guitarists. All tuning so far is by measurement, on synthesized guitar signals.
