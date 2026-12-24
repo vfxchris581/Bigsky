@@ -122,7 +122,7 @@ void Slot::tick (const float* t, double bpm, float freeze, float infinite, bool 
     const float dr = c.pct (P::Drive); drive.set (0.7f + 7 * dr * dr); driveMix.set (std::min (1.0f, dr * 12));
     const float w = p[P::Width] * 0.01f; mm.set (w > 1 ? 1 / std::sqrt (0.5f + 0.5f * w * w) : 1); ms.set (w * (w > 1 ? 1 / std::sqrt (0.5f + 0.5f * w * w) : 1));
     const float b = p[P::Balance] * 0.01f; bl.set (b > 0 ? 1 - b : 1); br.set (b < 0 ? 1 + b : 1); duckAmt.set (c.pct (P::Duck));
-    const float m = c.pct (P::Mix); wet.set (dbToGain (kTrim[current]) * (c.choice (P::DryMode) == 1 ? m : (float) std::sin (0.5 * kPi * m)));
+    const float m = p[P::Mix] < 1e-3f ? 0.0f : c.pct (P::Mix); wet.set (dbToGain (kTrim[current]) * (c.choice (P::DryMode) == 1 ? m : (float) std::sin (0.5 * kPi * m)));
     auto& e = algo[(size_t) current]; e.a->tick (c); if (! engineInfo (current).nativeHold) hold.tick (c);
     fresh = false;
 }
@@ -210,10 +210,12 @@ void ReverbEngine::tick (const float* t, uint32_t g, double bpm)
     for (int i = 0; i < 2; ++i) slots[i].tick (change && i == active ? slots[i].params() : t, bpm, freeze, infinite, ! byp);
     // engine-level gains are smoothed over several control periods
     auto glide = [&] (Ramp& r, float v) { r.set (! r.primed || std::abs (v - r.end) < 1e-5f ? v : r.end + 0.12f * (v - r.end)); };
-    const float m = t[P::Mix] * 0.01f; const int mode = (int) std::lround (t[P::DryMode]);
+    // Hosts store parameters as 0..1, so 0 dB or 0 % can come back a hair off. Treat that as exact.
+    auto level = [] (float db) { return std::abs (db) < 1e-3f ? 1.0f : dbToGain (db); };
+    const float m = t[P::Mix] < 1e-3f ? 0.0f : t[P::Mix] > 99.999f ? 1.0f : t[P::Mix] * 0.01f; const int mode = (int) std::lround (t[P::DryMode]);
     glide (dry, mode == 2 ? 0.0f : mode == 1 || m <= 0 ? 1.0f : m >= 1 ? 0.0f : (float) std::cos (0.5 * kPi * m));
-    glide (bypass, byp ? 1.0f : 0.0f); glide (wetByp, byp && ! persist ? 0.0f : 1.0f); glide (outG, dbToGain (t[P::OutputLevel]));
-    const int im = (int) std::lround (t[P::InputMode]); const float ig = dbToGain (t[P::InputLevel]); static const float M[4][4] = { {1,0,0,1}, {.5f,.5f,.5f,.5f}, {1,0,1,0}, {0,1,0,1} };
+    glide (bypass, byp ? 1.0f : 0.0f); glide (wetByp, byp && ! persist ? 0.0f : 1.0f); glide (outG, level (t[P::OutputLevel]));
+    const int im = (int) std::lround (t[P::InputMode]); const float ig = level (t[P::InputLevel]); static const float M[4][4] = { {1,0,0,1}, {.5f,.5f,.5f,.5f}, {1,0,1,0}, {0,1,0,1} };
     glide (inLL, ig * M[im][0]); glide (inLR, ig * M[im][1]); glide (inRL, ig * M[im][2]); glide (inRR, ig * M[im][3]);
     const int cab = (int) std::lround (t[P::CabType]); cabWet.tick (cab, fs); cabDry.tick (t[P::CabRoute] > 0.5f ? cab : 0, fs); protect = t[P::Protect] > 0.5f; activeType = slots[active].type();
 }
