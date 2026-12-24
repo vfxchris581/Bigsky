@@ -209,7 +209,7 @@ void ReverbEngine::tick (const float* t, uint32_t g, double bpm)
     const bool byp = t[P::Bypass] > 0.5f, persist = t[P::Persist] > 0.5f;
     for (int i = 0; i < 2; ++i) slots[i].tick (change && i == active ? slots[i].params() : t, bpm, freeze, infinite, ! byp);
     // engine-level gains are smoothed over several control periods
-    auto glide = [&] (Ramp& r, float v) { r.set (r.primed ? r.end + (std::abs (v - r.end) < 1e-5f ? v - r.end : 0.12f * (v - r.end)) : v); };
+    auto glide = [&] (Ramp& r, float v) { r.set (! r.primed || std::abs (v - r.end) < 1e-5f ? v : r.end + 0.12f * (v - r.end)); };
     const float m = t[P::Mix] * 0.01f; const int mode = (int) std::lround (t[P::DryMode]);
     glide (dry, mode == 2 ? 0.0f : mode == 1 || m <= 0 ? 1.0f : m >= 1 ? 0.0f : (float) std::cos (0.5 * kPi * m));
     glide (bypass, byp ? 1.0f : 0.0f); glide (wetByp, byp && ! persist ? 0.0f : 1.0f); glide (outG, dbToGain (t[P::OutputLevel]));
