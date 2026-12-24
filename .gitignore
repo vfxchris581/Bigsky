@@ -1,0 +1,8 @@
+build*/
+.DS_Store
+.vs/
+.idea/
+.vscode/
+*.user
+Tests/Audio/*.wav
+out/

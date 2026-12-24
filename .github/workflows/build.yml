@@ -1,0 +1,80 @@
+name: Build and test
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS Apple Silicon, os: macos-15, arch: arm64, id: macOS-AppleSilicon }
+          - { name: macOS Intel, os: macos-15-intel, arch: x86_64, id: macOS-Intel }
+          - { name: macOS Universal, os: macos-15, arch: "arm64;x86_64", id: macOS-Universal }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="${{ matrix.arch }}" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - run: cmake --build build --config Release --parallel 3 -- -quiet
+      - name: Tests
+        run: ctest --test-dir build -C Release --output-on-failure -j 3
+      - name: Check architectures and minimum macOS
+        run: |
+          A=build/Firmament_artefacts/Release
+          for b in "$A/VST3/Firmament.vst3/Contents/MacOS/Firmament" "$A/Standalone/Firmament.app/Contents/MacOS/Firmament"; do lipo -info "$b"; vtool -show-build "$b" | grep -E "minos|version" || true; done
+      - name: Validate the VST3 with pluginval
+        run: |
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_macOS.zip && unzip -q pv.zip
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build/Firmament_artefacts/Release/VST3/Firmament.vst3
+      - name: Package
+        run: bash Installer/mac/package.sh build/Firmament_artefacts/Release "${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: "Firmament-${{ matrix.id }}", path: "out/*", if-no-files-found: error }
+
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build build --config Release --parallel 4
+      - name: Tests
+        run: ctest --test-dir build -C Release --output-on-failure -j 4
+      - name: Validate the VST3 with pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_Windows.zip -OutFile pv.zip; Expand-Archive pv.zip .
+          $p = Start-Process -FilePath .\pluginval.exe -ArgumentList '--strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build\Firmament_artefacts\Release\VST3\Firmament.vst3' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
+          Get-Content pv.log -Tail 60; exit $p.ExitCode
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"; if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Firmament VERSION ([\d.]+)').Matches[0].Groups[1].Value
+          & $iscc "/DAppVersion=$v" "/DBuildDir=$pwd\build\Firmament_artefacts\Release" "/O$pwd\out" Installer\windows\Firmament.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path build\Firmament_artefacts\Release\VST3\Firmament.vst3, build\Firmament_artefacts\Release\Standalone\Firmament.exe -DestinationPath out\Firmament-Windows-x64-portable.zip
+          # prove the installer works: install silently, check files, uninstall
+          Start-Process -Wait -FilePath (Get-ChildItem out\*Setup*.exe).FullName -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /ALLUSERS'
+          foreach ($f in "$env:CommonProgramFiles\VST3\Firmament.vst3", "$env:ProgramFiles\Firmament\Firmament.exe") { if (-not (Test-Path $f)) { throw "installer did not place $f" } }
+          Start-Process -Wait -FilePath "$env:ProgramFiles\Firmament\unins000.exe" -ArgumentList '/VERYSILENT'; if (Test-Path "$env:CommonProgramFiles\VST3\Firmament.vst3") { throw 'uninstaller left the plugin behind' }
+      - uses: actions/upload-artifact@v4
+        with: { name: Firmament-Windows-x64, path: "out/*", if-no-files-found: error }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" dl/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Firmament $GITHUB_REF_NAME"
+        env: { GH_TOKEN: "${{ github.token }}" }
