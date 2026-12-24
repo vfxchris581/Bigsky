@@ -46,7 +46,7 @@ void ParamControl::setFromText (const String& t) { float v; if (parseParam (proc
 void ParamControl::editValue()
 {
     entry = std::make_unique<TextEditor>(); addAndMakeVisible (*entry); entry->setBounds (valueArea.withSizeKeepingCentre (jmin (getWidth(), 86), 24)); entry->setFont (Look::font (17)); entry->setJustification (Justification::centred); entry->setText (text(), false); entry->selectAll(); entry->grabKeyboardFocus();
-    auto close = [this] (bool keep) { if (! entry) return; if (keep) setFromText (entry->getText()); MessageManager::callAsync ([s = SafePointer<ParamControl> (this)] { if (s) { s->entry.reset(); s->repaint(); } }); };
+    auto close = [this, s = SafePointer<ParamControl> (this)] (bool keep) { if (! entry) return; if (keep) setFromText (entry->getText()); MessageManager::callAsync ([s] { if (s) { s->entry.reset(); s->repaint(); } }); };
     entry->onReturnKey = [close] { close (true); }; entry->onEscapeKey = [close] { close (false); }; entry->onFocusLost = [close] { close (true); };
 }
 void ParamControl::showMenu()

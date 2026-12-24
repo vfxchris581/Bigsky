@@ -8,7 +8,7 @@ struct MidiPage::Row : public Component
     Row (MidiPage& o, const MidiMapping& mm) : owner (o), m (mm)
     {
         for (Component* c : std::initializer_list<Component*> { &target, &cc, &ch, &lo, &hi, &curve, &draw, &del }) addAndMakeVisible (c);
-        target.setButtonText (MidiMap::targetName (m.target, o.proc.engineType())); target.onClick = [this] { owner.targetMenu ([s = SafePointer<Row> (this)] (int t) { if (s) { s->m.target = t; s->target.setButtonText (MidiMap::targetName (t, s->owner.proc.engineType())); s->sync(); s->owner.push(); } }).showMenuAsync (PopupMenu::Options().withTargetComponent (target)); };
+        target.setButtonText (MidiMap::targetName (m.target, o.proc.engineType())); target.onClick = [this, s = SafePointer<Row> (this)] { owner.targetMenu ([s] (int t) { if (s) { s->m.target = t; s->target.setButtonText (MidiMap::targetName (t, s->owner.proc.engineType())); s->sync(); s->owner.push(); } }).showMenuAsync (PopupMenu::Options().withTargetComponent (target)); };
         for (int i = 0; i < 128; ++i) cc.addItem ("CC " + String (i) + (i == 1 ? " Mod wheel" : i == 4 ? " Foot" : i == 7 ? " Volume" : i == 11 ? " Expression" : i == 64 ? " Sustain" : ""), i + 1); cc.setSelectedId (m.cc + 1, dontSendNotification); cc.onChange = [this] { m.cc = cc.getSelectedId() - 1; owner.push(); };
         ch.addItem ("Any channel", 1); for (int i = 1; i <= 16; ++i) ch.addItem ("Channel " + String (i), i + 1); ch.setSelectedId (m.channel + 1, dontSendNotification); ch.onChange = [this] { m.channel = ch.getSelectedId() - 1; owner.push(); };
         for (auto* s : { &lo, &hi, &curve }) { s->setSliderStyle (Slider::LinearHorizontal); s->setTextBoxStyle (Slider::TextBoxRight, false, 62, 24); s->onValueChange = [this] { m.min = (float) lo.getValue(); m.max = (float) hi.getValue(); m.curve = (float) curve.getValue(); sync(); owner.push(); }; }
@@ -37,7 +37,7 @@ void MidiPage::push() { MidiMap::Table t; for (auto& r : rows) t.push_back (r->m
 void MidiPage::rebuild()
 {
     rows.clear(); auto t = proc.midi.get(); seen = t.size(); int y = 0; for (auto& m : t) { auto r = std::make_unique<Row> (*this, m); holder.addAndMakeVisible (*r); r->setBounds (0, y, view.getWidth() - 12, 38); y += 40; rows.push_back (std::move (r)); }
-    for (size_t i = 0; i < rows.size(); ++i) rows[i]->del.onClick = [this, i] { MessageManager::callAsync ([s = SafePointer<MidiPage> (this), i] { if (s) { auto u = s->proc.midi.get(); if (i < u.size()) { u.erase (u.begin() + (long) i); s->proc.midi.publish (u); s->rebuild(); } } }); }; holder.setSize (view.getWidth() - 12, jmax (1, y)); repaint();
+    for (size_t i = 0; i < rows.size(); ++i) rows[i]->del.onClick = [s = SafePointer<MidiPage> (this), i] { MessageManager::callAsync ([s, i] { if (s) { auto u = s->proc.midi.get(); if (i < u.size()) { u.erase (u.begin() + (long) i); s->proc.midi.publish (u); s->rebuild(); } } }); }; holder.setSize (view.getWidth() - 12, jmax (1, y)); repaint();
 }
 void MidiPage::refresh()
 {
