@@ -46,7 +46,7 @@ void PresetManager::rescan()
 {
     presets.resize (factoryCount); std::vector<Preset> user;
     for (auto& f : dir.findChildFiles (File::findFiles, true, String ("*") + extension))
-    { Preset p; if (f.getSize() < 1 << 20 && fromVar (JSON::parse (f), p)) { p.file = f; p.folder = f.getParentDirectory() == dir ? String() : f.getParentDirectory().getRelativePathFrom (dir); user.push_back (std::move (p)); } }
+    { Preset p; if (f.getSize() < 1 << 20 && fromVar (JSON::parse (f), p)) { p.file = f; p.folder = f.getParentDirectory() == dir ? String() : f.getParentDirectory().getRelativePathFrom (dir).replaceCharacter ('\\', '/'); user.push_back (std::move (p)); } }
     std::sort (user.begin(), user.end(), [] (const Preset& a, const Preset& b) { return (a.folder + "/" + a.name).compareNatural (b.folder + "/" + b.name) < 0; });
     for (auto& p : user) presets.push_back (std::move (p)); loadFavourites();
 }
@@ -65,13 +65,13 @@ std::vector<int> PresetManager::search (const String& text, const String& cat, i
     return r;
 }
 StringArray PresetManager::categories() const { StringArray s; for (auto& p : presets) if (p.factory) s.addIfNotAlreadyThere (p.category); return s; }
-StringArray PresetManager::folders() const { StringArray s; for (auto& f : dir.findChildFiles (File::findDirectories, true)) s.add (f.getRelativePathFrom (dir)); s.sortNatural(); return s; }
+StringArray PresetManager::folders() const { StringArray s; for (auto& f : dir.findChildFiles (File::findDirectories, true)) s.add (f.getRelativePathFrom (dir).replaceCharacter ('\\', '/')); s.sortNatural(); return s; }
 int PresetManager::find (const String& id) const { for (int i = 0; i < (int) presets.size(); ++i) if (presets[(size_t) i].id() == id) return i; return -1; }
 static String legal (const String& s) { return File::createLegalFileName (s.trim()).replaceCharacters ("/\\", "--").trimCharactersAtStart ("."); }
 Result PresetManager::save (const String& name, const String& cat, const String& folder, const Values& v, String* newId)
 {
     const auto n = legal (name); if (n.isEmpty()) return Result::fail ("Give the preset a name."); auto d = folder.isEmpty() ? dir : dir.getChildFile (folder); if (d != dir && ! d.isAChildOf (dir)) return Result::fail ("That folder is outside the preset library.");
-    if (auto r = d.createDirectory(); r.failed()) return r; Preset p; p.name = n; p.category = cat; p.author = SystemStats::getFullUserName(); p.values = v; p.folder = folder;
+    if (auto r = d.createDirectory(); r.failed()) return r; Preset p; p.name = n; p.category = cat; p.author = SystemStats::getFullUserName(); p.values = v; p.folder = folder.replaceCharacter ('\\', '/');
     if (! d.getChildFile (n + extension).replaceWithText (toJson (p))) return Result::fail ("Could not write to " + d.getFullPathName()); rescan(); if (newId) *newId = p.id(); return Result::ok();
 }
 Result PresetManager::rename (int i, const String& nn)

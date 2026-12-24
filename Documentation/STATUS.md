@@ -25,4 +25,4 @@ Version 0.9.0. "Tested" means covered by an automated test that passes.
 - **Code signing and notarization**, which need paid developer accounts.
 
 ## Development log
-**2026-12-24, 0.9.0.** DSP library, engines, plugin, app, interface, presets, tests, CI and installers written. Found and fixed by the tests: a faulty frequency-shifter state update (+18 dB), a cancellation notch in Plate at 5 kHz, Plate missing its infinite-mode limiter, howling in Nonlinear feedback, audible steps on filter jumps.
+**2026-12-24, 0.9.0.** DSP library, engines, plugin, app, interface, presets, tests, CI and installers written. Found and fixed by the tests: a faulty frequency-shifter state update (+18 dB), a cancellation notch in Plate at 5 kHz, Plate missing its infinite-mode limiter, howling in Nonlinear feedback, audible steps on filter jumps, dry gain settling one rounding step from unity, and preset subfolders not being found on Windows.
