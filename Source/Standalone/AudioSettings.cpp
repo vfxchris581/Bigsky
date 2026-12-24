@@ -2,7 +2,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #include "AudioSettings.h"
-namespace firm {
+namespace gw {
 bool isStandalone() { return juce::JUCEApplicationBase::isStandaloneApp() && juce::PluginHostType::getPluginLoadedAs() == juce::AudioProcessor::wrapperType_Standalone; }
 void showAudioSettings() { if (isStandalone()) if (auto* h = juce::StandalonePluginHolder::getInstance()) h->showAudioSettingsDialog(); }
 }

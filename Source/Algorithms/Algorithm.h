@@ -3,7 +3,7 @@
 #include "../DSP/Network.h"
 #include "../DSP/Pitch.h"
 #include "../Parameters/ParameterTable.h"
-namespace firm {
+namespace gw {
 
 struct Context {
     double fs = 48000, bpm = 120;
@@ -33,4 +33,4 @@ protected:
 };
 std::unique_ptr<Algorithm> createAlgorithm (EngineType);
 
-} // namespace firm
+} // namespace gw

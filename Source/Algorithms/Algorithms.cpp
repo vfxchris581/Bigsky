@@ -10,7 +10,7 @@
 #include "Magneto/MagnetoEngine.h"
 #include "Nonlinear/NonlinearEngine.h"
 #include "Reflections/ReflectionsEngine.h"
-namespace firm {
+namespace gw {
 std::unique_ptr<Algorithm> createAlgorithm (EngineType e)
 {
     switch (e)

@@ -32,6 +32,6 @@ for ln in (root / 'Tools/factory_presets.txt').read_text().splitlines():
     p = {k: x for k, x in p.items() if k in ('engine',) or k in P}
     s = json.dumps(p, sort_keys=True); assert s not in sig, f'{n} equals {sig[s]}'; sig[s] = n
     presets.append(dict(name=n, category=cat, params=p))
-(root / 'Resources/Presets/factory.json').write_text(json.dumps(dict(format='firmament-bank', version=1, presets=presets), indent=0, separators=(',', ':')))
+(root / 'Resources/Presets/factory.json').write_text(json.dumps(dict(format='gravewake-bank', version=1, presets=presets), indent=0, separators=(',', ':')))
 from collections import Counter
 print(len(presets), 'presets'); print(dict(Counter(q['category'] for q in presets))); print(dict(Counter(q['params']['engine'] for q in presets)))

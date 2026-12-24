@@ -2,7 +2,7 @@
 // optional pitched share. The cloud passes a sideband shifter and long diffusers, then a deep 16-line network.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class CloudEngine : public Algorithm {
 public:
     static constexpr int kGrains = 40;

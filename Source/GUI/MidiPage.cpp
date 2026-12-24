@@ -1,5 +1,5 @@
 #include "MidiPage.h"
-namespace firm {
+namespace gw {
 using namespace juce;
 
 struct MidiPage::Row : public Component

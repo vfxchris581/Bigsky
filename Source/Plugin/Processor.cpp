@@ -1,7 +1,7 @@
 #include "Processor.h"
 #include "../GUI/Editor.h"
 
-namespace firm {
+namespace gw {
 using namespace juce;
 
 // Decay, Parameter 1 and Parameter 2 report the name, unit and range of the active engine to the host.
@@ -132,16 +132,16 @@ void Processor::redo() { if (canRedo()) apply (history[(size_t) ++pos], false); 
 
 void Processor::getStateInformation (MemoryBlock& mb)
 {
-    ValueTree t ("FIRMAMENT"); t.setProperty ("version", 1, nullptr); t.setProperty ("ab", ab, nullptr); t.setProperty ("lockMix", lockMix, nullptr); t.setProperty ("width", editorWidth, nullptr);
+    ValueTree t ("GRAVEWAKE"); t.setProperty ("version", 1, nullptr); t.setProperty ("ab", ab, nullptr); t.setProperty ("lockMix", lockMix, nullptr); t.setProperty ("width", editorWidth, nullptr);
     auto put = [&t] (const Snapshot& s, const char* n) { ValueTree c (n); c.setProperty ("id", s.presetId, nullptr); c.setProperty ("name", s.presetName, nullptr); for (int i = 0; i < kNumParams; ++i) if (i != P::Tap) c.setProperty (paramDef (i).key, s.v[(size_t) i], nullptr); t.addChild (c, -1, nullptr); };
     put (capture(), "CURRENT"); put (slotsAB[1 - ab], "OTHER"); put (loaded, "LOADED"); t.addChild (midi.toTree(), -1, nullptr); MemoryOutputStream o (mb, false); t.writeToStream (o);
 }
 void Processor::setStateInformation (const void* d, int n)
 {
-    auto t = ValueTree::readFromData (d, (size_t) n); if (! t.hasType ("FIRMAMENT")) return;
+    auto t = ValueTree::readFromData (d, (size_t) n); if (! t.hasType ("GRAVEWAKE")) return;
     auto get = [&t, this] (const char* nme) { auto c = t.getChildWithName (nme); auto s = capture(); if (! c.isValid()) return s; for (int i = 0; i < kNumParams; ++i) { auto& q = paramDef (i); const float v = (float) c.getProperty (q.key, q.def); s.v[(size_t) i] = std::isfinite (v) ? jlimit (q.min, q.max, v) : q.def; } s.presetId = c["id"].toString(); s.presetName = c["name"].toString(); return s; };
     ab = jlimit (0, 1, (int) t["ab"]); lockMix = t["lockMix"]; editorWidth = t["width"]; loaded = get ("LOADED"); slotsAB[1 - ab] = get ("OTHER"); midi.fromTree (t.getChildWithName ("MIDI")); apply (get ("CURRENT"), false); history = { capture() }; pos = 0;
 }
 AudioProcessorEditor* Processor::createEditor() { return new Editor (*this); }
-} // namespace firm
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new firm::Processor(); }
+} // namespace gw
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new gw::Processor(); }

@@ -2,7 +2,7 @@
 // the requested shape: gates stop, reverses build and cut. Four tone segments per side allow swept colour.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class NonlinearEngine : public Algorithm {
 public:
     static constexpr int Seg = 4, Taps = 520;   // taps per side

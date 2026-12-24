@@ -3,7 +3,7 @@
 #pragma once
 #include "../Algorithm.h"
 #include "../../DSP/ImageSource.h"
-namespace firm {
+namespace gw {
 class ReflectionsEngine : public Algorithm {
 public:
     void prepare (double f) override

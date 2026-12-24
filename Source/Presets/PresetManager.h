@@ -4,7 +4,7 @@
 #include <array>
 #include "../Parameters/ParameterTable.h"
 
-namespace firm {
+namespace gw {
 
 using Values = std::array<float, kNumParams>;
 bool isPresetParam (int id);         // false for session-level settings (levels, routing, bypass, holds)
@@ -37,9 +37,9 @@ public:
     juce::File root() const { return dir; }
     static juce::String toJson (const Preset&);
     static bool fromVar (const juce::var&, Preset&);
-    static constexpr const char* extension = ".firmpreset";
+    static constexpr const char* extension = ".gwpreset";
 private:
     void loadFactory(); void loadFavourites(); void saveFavourites() const;
     juce::File dir; std::vector<Preset> presets; juce::StringArray favourites; size_t factoryCount = 0;
 };
-} // namespace firm
+} // namespace gw

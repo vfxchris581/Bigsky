@@ -1,6 +1,6 @@
 #pragma once
 #include "Controls.h"
-namespace firm {
+namespace gw {
 class MidiPage : public juce::Component
 {
 public:

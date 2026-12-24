@@ -1,6 +1,6 @@
 #pragma once
 #include "Controls.h"
-namespace firm {
+namespace gw {
 class Browser : public juce::Component, private juce::ListBoxModel
 {
 public:

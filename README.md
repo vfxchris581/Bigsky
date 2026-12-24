@@ -1,4 +1,4 @@
-# Firmament
+# Gravewake
 
 A guitar-first reverb with twelve independently designed engines, as a VST3 plugin and a standalone application for macOS and Windows.
 

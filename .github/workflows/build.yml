@@ -25,16 +25,16 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure -j 3
       - name: Check architectures and minimum macOS
         run: |
-          A=build/Firmament_artefacts/Release
-          for b in "$A/VST3/Firmament.vst3/Contents/MacOS/Firmament" "$A/Standalone/Firmament.app/Contents/MacOS/Firmament"; do lipo -info "$b"; vtool -show-build "$b" | grep -E "minos|version" || true; done
+          A=build/Gravewake_artefacts/Release
+          for b in "$A/VST3/Gravewake.vst3/Contents/MacOS/Gravewake" "$A/Standalone/Gravewake.app/Contents/MacOS/Gravewake"; do lipo -info "$b"; vtool -show-build "$b" | grep -E "minos|version" || true; done
       - name: Validate the VST3 with pluginval
         run: |
           curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_macOS.zip && unzip -q pv.zip
-          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build/Firmament_artefacts/Release/VST3/Firmament.vst3
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build/Gravewake_artefacts/Release/VST3/Gravewake.vst3
       - name: Package
-        run: bash Installer/mac/package.sh build/Firmament_artefacts/Release "${{ matrix.id }}"
+        run: bash Installer/mac/package.sh build/Gravewake_artefacts/Release "${{ matrix.id }}"
       - uses: actions/upload-artifact@v4
-        with: { name: "Firmament-${{ matrix.id }}", path: "out/*", if-no-files-found: error }
+        with: { name: "Gravewake-${{ matrix.id }}", path: "out/*", if-no-files-found: error }
 
   windows:
     name: Windows x64
@@ -50,22 +50,22 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_Windows.zip -OutFile pv.zip; Expand-Archive pv.zip .
-          $p = Start-Process -FilePath .\pluginval.exe -ArgumentList '--strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build\Firmament_artefacts\Release\VST3\Firmament.vst3' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
+          $p = Start-Process -FilePath .\pluginval.exe -ArgumentList '--strictness-level 8 --timeout-ms 600000 --validate-in-process --skip-gui-tests --validate build\Gravewake_artefacts\Release\VST3\Gravewake.vst3' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
           Get-Content pv.log -Tail 60; exit $p.ExitCode
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"; if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Firmament VERSION ([\d.]+)').Matches[0].Groups[1].Value
-          & $iscc "/DAppVersion=$v" "/DBuildDir=$pwd\build\Firmament_artefacts\Release" "/O$pwd\out" Installer\windows\Firmament.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Compress-Archive -Path build\Firmament_artefacts\Release\VST3\Firmament.vst3, build\Firmament_artefacts\Release\Standalone\Firmament.exe -DestinationPath out\Firmament-Windows-x64-portable.zip
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Gravewake VERSION ([\d.]+)').Matches[0].Groups[1].Value
+          & $iscc "/DAppVersion=$v" "/DBuildDir=$pwd\build\Gravewake_artefacts\Release" "/O$pwd\out" Installer\windows\Gravewake.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path build\Gravewake_artefacts\Release\VST3\Gravewake.vst3, build\Gravewake_artefacts\Release\Standalone\Gravewake.exe -DestinationPath out\Gravewake-Windows-x64-portable.zip
           # prove the installer works: install silently, check files, uninstall
           Start-Process -Wait -FilePath (Get-ChildItem out\*Setup*.exe).FullName -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /ALLUSERS'
-          foreach ($f in "$env:CommonProgramFiles\VST3\Firmament.vst3", "$env:ProgramFiles\Firmament\Firmament.exe") { if (-not (Test-Path $f)) { throw "installer did not place $f" } }
-          Start-Process -Wait -FilePath "$env:ProgramFiles\Firmament\unins000.exe" -ArgumentList '/VERYSILENT'; if (Test-Path "$env:CommonProgramFiles\VST3\Firmament.vst3") { throw 'uninstaller left the plugin behind' }
+          foreach ($f in "$env:CommonProgramFiles\VST3\Gravewake.vst3", "$env:ProgramFiles\Gravewake\Gravewake.exe") { if (-not (Test-Path $f)) { throw "installer did not place $f" } }
+          Start-Process -Wait -FilePath "$env:ProgramFiles\Gravewake\unins000.exe" -ArgumentList '/VERYSILENT'; if (Test-Path "$env:CommonProgramFiles\VST3\Gravewake.vst3") { throw 'uninstaller left the plugin behind' }
       - uses: actions/upload-artifact@v4
-        with: { name: Firmament-Windows-x64, path: "out/*", if-no-files-found: error }
+        with: { name: Gravewake-Windows-x64, path: "out/*", if-no-files-found: error }
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -75,5 +75,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: dl, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" dl/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Firmament $GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" dl/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Gravewake $GITHUB_REF_NAME"
         env: { GH_TOKEN: "${{ github.token }}" }

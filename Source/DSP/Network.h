@@ -1,7 +1,7 @@
 // Reverb structures: block allpass, diffuser chains, feedback delay network, sparse FIR.
 #pragma once
 #include "Filters.h"
-namespace firm {
+namespace gw {
 
 class Allpass {
 public:
@@ -177,4 +177,4 @@ private:
     Set sets[2]; int active = 0; float fade = 1, step = 0; bool hasSet = false;
 };
 
-} // namespace firm
+} // namespace gw

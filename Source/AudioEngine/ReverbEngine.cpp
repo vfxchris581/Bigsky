@@ -1,6 +1,6 @@
 #include "ReverbEngine.h"
 
-namespace firm {
+namespace gw {
 
 // Loudness trims (dB) measured by Tests/dsp_tests --calibrate, so engines match at their default settings.
 static const float kTrim[kNumEngines] = { -12.5f, -7.3f, 0.6f, -9.1f, 0.7f, -6.0f, -8.5f, -7.7f, -13.1f, 0.6f, 0.7f, -4.0f };
@@ -254,4 +254,4 @@ void ReverbEngine::process (const float* inL, const float* inR, float* outL, flo
     for (int c = 0; c < 2; ++c) { up (inPeak[c], pi[c]); up (outPeak[c], po[c]); } up (wetLevel, wl);
 }
 
-} // namespace firm
+} // namespace gw

@@ -1,5 +1,5 @@
 #include "Browser.h"
-namespace firm {
+namespace gw {
 using namespace juce;
 
 Browser::Browser (Processor& p) : proc (p)
@@ -12,9 +12,9 @@ Browser::Browser (Processor& p) : proc (p)
     folderB.onClick = [this] { prompt ("New folder", "", [this] (String s) { report (proc.presets.createFolder (s), "Folder created"); open(); }); };
     renameB.onClick = [this] { if (const int i = selected(); i >= 0) prompt ("Rename preset", proc.presets.all()[(size_t) i].name, [this, i] (String s) { report (proc.presets.rename (i, s), "Renamed"); refreshList(); }); };
     deleteB.onClick = [this] { if (const int i = selected(); i >= 0) { report (proc.presets.remove (i), "Moved to the trash"); refreshList(); } };
-    importB.onClick = [this] { choose (FileBrowserComponent::openMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::canSelectMultipleItems, "Import presets or a backup", File::getSpecialLocation (File::userDocumentsDirectory), "*.firmpreset;*.zip", [this] (FileChooser& c) { int n = 0; auto r = proc.presets.importFiles (c.getResults(), folder(), n); open(); report (r, String (n) + (n == 1 ? " preset imported" : " presets imported")); }); };
-    exportB.onClick = [this] { if (const int i = selected(); i >= 0) choose (FileBrowserComponent::saveMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::warnAboutOverwriting, "Export preset", File::getSpecialLocation (File::userDocumentsDirectory).getChildFile (File::createLegalFileName (proc.presets.all()[(size_t) i].name) + PresetManager::extension), "*.firmpreset", [this, i] (FileChooser& c) { if (c.getResult() != File()) report (proc.presets.exportPreset (i, c.getResult()), "Exported"); }); };
-    backupB.onClick = [this] { choose (FileBrowserComponent::saveMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::warnAboutOverwriting, "Back up all user presets", File::getSpecialLocation (File::userDocumentsDirectory).getChildFile ("Firmament presets.zip"), "*.zip", [this] (FileChooser& c) { if (c.getResult() != File()) report (proc.presets.backup (c.getResult().withFileExtension ("zip")), "Backup written"); }); };
+    importB.onClick = [this] { choose (FileBrowserComponent::openMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::canSelectMultipleItems, "Import presets or a backup", File::getSpecialLocation (File::userDocumentsDirectory), "*.gwpreset;*.zip", [this] (FileChooser& c) { int n = 0; auto r = proc.presets.importFiles (c.getResults(), folder(), n); open(); report (r, String (n) + (n == 1 ? " preset imported" : " presets imported")); }); };
+    exportB.onClick = [this] { if (const int i = selected(); i >= 0) choose (FileBrowserComponent::saveMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::warnAboutOverwriting, "Export preset", File::getSpecialLocation (File::userDocumentsDirectory).getChildFile (File::createLegalFileName (proc.presets.all()[(size_t) i].name) + PresetManager::extension), "*.gwpreset", [this, i] (FileChooser& c) { if (c.getResult() != File()) report (proc.presets.exportPreset (i, c.getResult()), "Exported"); }); };
+    backupB.onClick = [this] { choose (FileBrowserComponent::saveMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::warnAboutOverwriting, "Back up all user presets", File::getSpecialLocation (File::userDocumentsDirectory).getChildFile ("Gravewake presets.zip"), "*.zip", [this] (FileChooser& c) { if (c.getResult() != File()) report (proc.presets.backup (c.getResult().withFileExtension ("zip")), "Backup written"); }); };
     showB.onClick = [this] { proc.presets.root().revealToUser(); };
 }
 Browser::~Browser() { catList.setModel (nullptr); list.setModel (nullptr); }

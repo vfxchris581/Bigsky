@@ -4,7 +4,7 @@
 #include "../MIDI/MidiMap.h"
 #include "../Presets/PresetManager.h"
 
-namespace firm {
+namespace gw {
 
 struct Snapshot { Values v {}; juce::String presetId, presetName; };
 
@@ -23,7 +23,7 @@ public:
     juce::AudioProcessorParameter* getBypassParameter() const override { return param (P::Bypass); }
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "Firmament"; }
+    const juce::String getName() const override { return "Gravewake"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override;
@@ -64,4 +64,4 @@ private:
     juce::int64 clock = 0, lastTap = 0; bool tapDown = false; double sampleRate = 48000;
     Snapshot slotsAB[2], loaded; int ab = 0; std::vector<Snapshot> history; int pos = -1, settle = 0; Values lastSeen {}; juce::AudioBuffer<float> work;
 };
-} // namespace firm
+} // namespace gw

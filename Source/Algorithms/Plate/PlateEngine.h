@@ -2,7 +2,7 @@
 // immediate dense onset, plus an optional dispersive allpass cascade and inharmonic plate modes for metal.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class PlateEngine : public Algorithm {
 public:
     void prepare (double f) override

@@ -1,6 +1,6 @@
 #include "Editor.h"
 #include "../Standalone/AudioSettings.h"
-namespace firm {
+namespace gw {
 using namespace juce;
 
 // ------------------------------------------------------------- Horizon
@@ -81,7 +81,7 @@ void Content::resized()
     r = r.reduced (18, 0); inMeter.setBounds (r.removeFromLeft (30)); outMeter.setBounds (r.removeFromRight (30)); r = r.reduced (10, 0); horizon.setBounds (r.removeFromTop (196)); r.removeFromTop (10); auto big = r.removeFromTop (168); const int bw = big.getWidth() / 7; for (int i = 0; i < 7; ++i) main[(size_t) i]->setBounds (big.removeFromLeft (bw).reduced (5, 0)); auto sm = r.withTrimmedTop (4).withSizeKeepingCentre (jmin (r.getWidth(), 740), r.getHeight() - 4); const int sw = sm.getWidth() / 5; for (int i = 7; i < 12; ++i) main[(size_t) i]->setBounds (sm.removeFromLeft (sw).reduced (12, 0));
     // powder-coated panel, rendered once
     back = Image (Image::RGB, getWidth(), getHeight(), false); Graphics g (back); g.setGradientFill (ColourGradient (Look::body.brighter (0.05f), 0, 0, Look::bodyLo, 0, (float) getHeight(), false)); g.fillAll(); Random n (4); for (int i = 0; i < 26000; ++i) { g.setColour ((n.nextBool() ? Colours::white : Colours::black).withAlpha (0.022f)); g.fillRect (n.nextInt (getWidth()), n.nextInt (getHeight()), 1 + n.nextInt (2), 1); }
-    g.setColour (Colours::black.withAlpha (0.35f)); g.fillRect (0, 57, getWidth(), 1); g.fillRect (0, getHeight() - 70, getWidth(), 1); g.setColour (Colours::white.withAlpha (0.05f)); g.fillRect (0, 58, getWidth(), 1); g.fillRect (0, getHeight() - 69, getWidth(), 1); g.setColour (Look::bone); g.setFont (Look::font (27, true)); g.drawText ("Firmament", 20, 14, 140, 30, Justification::centredLeft);
+    g.setColour (Colours::black.withAlpha (0.35f)); g.fillRect (0, 57, getWidth(), 1); g.fillRect (0, getHeight() - 70, getWidth(), 1); g.setColour (Colours::white.withAlpha (0.05f)); g.fillRect (0, 58, getWidth(), 1); g.fillRect (0, getHeight() - 69, getWidth(), 1); g.setColour (Look::bone); g.setFont (Look::font (27, true)); g.drawText ("Gravewake", 20, 14, 140, 30, Justification::centredLeft);
 }
 void Content::paint (Graphics& g) { g.drawImageAt (back, 0, 0); if (page == 0) { g.setColour (Look::line); g.drawRect (horizon.getBounds().expanded (1), 1); } }
 

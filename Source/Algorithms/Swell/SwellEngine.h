@@ -2,7 +2,7 @@
 // outputs rotate against each other. Optionally the dry guitar swells too, like a volume pedal.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class SwellEngine : public Algorithm {
 public:
     void prepare (double f) override

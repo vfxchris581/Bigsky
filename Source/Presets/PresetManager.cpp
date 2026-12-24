@@ -1,7 +1,7 @@
 #include "PresetManager.h"
 #include "BinaryData.h"
 
-namespace firm {
+namespace gw {
 using namespace juce;
 
 bool isPresetParam (int i)
@@ -14,7 +14,7 @@ PresetManager::PresetManager (const File& over)
    #if JUCE_MAC
     base = base.getChildFile ("Application Support");
    #endif
-    dir = over != File() ? over : base.getChildFile ("Firmament").getChildFile ("Presets"); dir.createDirectory(); loadFactory(); rescan();
+    dir = over != File() ? over : base.getChildFile ("Gravewake").getChildFile ("Presets"); dir.createDirectory(); loadFactory(); rescan();
 }
 bool PresetManager::fromVar (const var& v, Preset& p)
 {
@@ -31,7 +31,7 @@ bool PresetManager::fromVar (const var& v, Preset& p)
 }
 String PresetManager::toJson (const Preset& p)
 {
-    auto* o = new DynamicObject(); var root (o); o->setProperty ("format", "firmament-preset"); o->setProperty ("version", 1); o->setProperty ("name", p.name); o->setProperty ("category", p.category); o->setProperty ("author", p.author);
+    auto* o = new DynamicObject(); var root (o); o->setProperty ("format", "gravewake-preset"); o->setProperty ("version", 1); o->setProperty ("name", p.name); o->setProperty ("category", p.category); o->setProperty ("author", p.author);
     auto* q = new DynamicObject(); o->setProperty ("params", var (q));
     for (int i = 0; i < kNumParams; ++i) if (isPresetParam (i)) { auto& d = paramDef (i); if (d.type == PType::Choice) q->setProperty (d.key, String (choiceName (i, (int) p.values[(size_t) i]))); else q->setProperty (d.key, p.values[(size_t) i]); }
     return JSON::toString (root);
@@ -99,11 +99,11 @@ Result PresetManager::importFiles (const Array<File>& files, const String& folde
         }
         else if (f.getSize() < 1 << 20) store (f.loadFileAsString(), d.getChildFile (legal (f.getFileNameWithoutExtension()) + extension));
     }
-    rescan(); return n > 0 ? Result::ok() : Result::fail ("No Firmament presets were found in that selection.");
+    rescan(); return n > 0 ? Result::ok() : Result::fail ("No Gravewake presets were found in that selection.");
 }
 Result PresetManager::backup (const File& zip) const
 {
     ZipFile::Builder b; int n = 0; for (auto& p : presets) if (! p.factory) { b.addFile (p.file, 9, p.file.getRelativePathFrom (dir).replaceCharacter ('\\', '/')); ++n; } if (n == 0) return Result::fail ("There are no user presets to back up yet.");
     TemporaryFile t (zip); { FileOutputStream o (t.getFile()); if (! o.openedOk() || ! b.writeToStream (o, nullptr)) return Result::fail ("Could not write the backup."); } return t.overwriteTargetFileWithTemporary() ? Result::ok() : Result::fail ("Could not write the backup.");
 }
-} // namespace firm
+} // namespace gw

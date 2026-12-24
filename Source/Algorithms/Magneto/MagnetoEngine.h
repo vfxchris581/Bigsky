@@ -2,7 +2,7 @@
 // wow, flutter and speed changes bend them together. Record-side saturation bounds the regeneration.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class MagnetoEngine : public Algorithm {
 public:
     void prepare (double f) override

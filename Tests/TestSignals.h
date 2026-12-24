@@ -4,7 +4,7 @@
 #include <vector>
 #include "../Source/AudioEngine/ReverbEngine.h"
 namespace test {
-using namespace firm; using Buf = std::vector<float>;
+using namespace gw; using Buf = std::vector<float>;
 inline Buf silence (double fs, double s) { return Buf ((size_t) (fs * s), 0.0f); }
 inline Buf impulse (double fs, double s, float a = 0.5f) { auto b = silence (fs, s); b[64] = a; return b; }
 inline Buf sine (double fs, double s, double hz, float a = 0.25f) { auto b = silence (fs, s); for (size_t i = 0; i < b.size(); ++i) b[i] = a * (float) std::sin (2 * kPi * hz * i / fs); return b; }

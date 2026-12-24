@@ -33,7 +33,7 @@ Drag a knob up or down. Hold Shift for fine moves, Alt-click to reset, double-cl
 ## Presets
 Click the preset name. Selecting a preset plays it at once; **Revert** returns to the sound you had. **Lock mix** keeps your Mix setting while browsing. Levels, routing, spillover and cabinet settings belong to the session, not the preset.
 
-Presets are stored in `~/Library/Application Support/Firmament/Presets` (macOS) or `%APPDATA%\Firmament\Presets` (Windows), shared by the plugin and the app.
+Presets are stored in `~/Library/Application Support/Gravewake/Presets` (macOS) or `%APPDATA%\Gravewake\Presets` (Windows), shared by the plugin and the app.
 
 ## MIDI
 On the MIDI page choose **Learn**, pick a control, move your pedal. Map one pedal to several controls for morphing. A heel value above the toe value inverts the move. Program changes 0-127 load presets in list order; bank select (CC 0) reaches the rest. Some VST3 hosts do not pass program changes to plugins: map a CC to *Next Preset* or *Select Preset By Value* instead.

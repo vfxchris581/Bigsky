@@ -3,7 +3,7 @@
 // carries the bright wavefront (drip). The input transducer is driven and resonant. Four lanes run in parallel.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class SpringEngine : public Algorithm {
 public:
     static constexpr int kLanes = 4, kSections = 84, kMaxK = 32, kHf = 40;

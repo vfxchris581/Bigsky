@@ -3,7 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../Plugin/Processor.h"
 
-namespace firm {
+namespace gw {
 
 namespace Look {
     const juce::Colour body { 0xff2b2e2c }, bodyLo { 0xff1e201f }, plate { 0xff343835 }, line { 0xff474c48 }, bone { 0xffe9e2d0 }, dim { 0xff9d9b8d }, amber { 0xffffa53a }, glass { 0xff0f1312 }, ice { 0xff9fd0d6 }, red { 0xffe5604d };
@@ -72,4 +72,4 @@ private:
 
 std::unique_ptr<ParamControl> makeControl (Processor&, int id);
 
-} // namespace firm
+} // namespace gw

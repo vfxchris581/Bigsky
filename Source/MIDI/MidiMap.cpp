@@ -1,5 +1,5 @@
 #include "MidiMap.h"
-namespace firm {
+namespace gw {
 
 void MidiMap::publish (Table t)
 {
@@ -39,4 +39,4 @@ void MidiMap::fromTree (const juce::ValueTree& t)
     for (auto c : t) { MidiMapping m; m.cc = juce::jlimit (0, 127, (int) c["cc"]); m.channel = juce::jlimit (0, 16, (int) c["ch"]); m.target = targetFromKey (c["target"].toString()); m.min = juce::jlimit (0.0f, 1.0f, (float) c["min"]); m.max = juce::jlimit (0.0f, 1.0f, (float) c["max"]); m.curve = juce::jlimit (-1.0f, 1.0f, (float) c["curve"]); if (m.target >= 0) v.push_back (m); }
     publish (v);
 }
-} // namespace firm
+} // namespace gw

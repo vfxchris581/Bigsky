@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-namespace firm {
+namespace gw {
 
 enum EngineType { Room, Hall, Plate, Spring, Swell, Bloom, Cloud, Chorale, Shimmer, Magneto, Nonlinear, Reflections, kNumEngines };
 
@@ -18,7 +18,7 @@ constexpr uint32_t kTank = kFdn | bit(Reflections);
 constexpr uint32_t kDiff = bit(Room)|bit(Hall)|bit(Plate)|bit(Swell)|bit(Bloom)|bit(Cloud)|bit(Chorale)|bit(Shimmer);
 
 // id, key, name, min, max, default, skew-midpoint (0 = linear), unit, type, engine mask, section, choices
-#define FIRM_PARAMS(X) \
+#define GW_PARAMS(X) \
  X(Engine,"engine","Reverb Type",0,11,1,0,"",Choice,kAll,Main,"Room|Hall|Plate|Spring|Swell|Bloom|Cloud|Chorale|Shimmer|Magneto|Nonlinear|Reflections") \
  X(Decay,"decay","Decay",0,1,0.5f,0,"",Float,kAll,Main,"") \
  X(PreDelay,"predelay","Pre-Delay",0,1000,20,120,"ms",Float,kAll,Main,"") \
@@ -113,7 +113,7 @@ constexpr uint32_t kDiff = bit(Room)|bit(Hall)|bit(Plate)|bit(Swell)|bit(Bloom)|
 namespace P {
 enum Id : int {
 #define X(id, ...) id,
-    FIRM_PARAMS (X)
+    GW_PARAMS (X)
 #undef X
     Count
 };
@@ -142,4 +142,4 @@ std::string choiceName (int param, int index);
 int numChoices (int param);
 inline bool relevant (int engine, int param) { return (paramDef (param).engines >> engine) & 1u; }
 
-} // namespace firm
+} // namespace gw

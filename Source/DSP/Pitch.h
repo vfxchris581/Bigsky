@@ -3,7 +3,7 @@
 // That avoids the tremolo and combing of fixed-window granular shifters.
 #pragma once
 #include "Filters.h"
-namespace firm {
+namespace gw {
 
 class PitchShifter {
 public:
@@ -84,4 +84,4 @@ private:
 };
 inline float semis (float s) { return std::pow (2.0f, s / 12.0f); }
 
-} // namespace firm
+} // namespace gw

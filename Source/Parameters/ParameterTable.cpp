@@ -5,11 +5,11 @@
 #include <cstdio>
 #include <cstdlib>
 
-namespace firm {
+namespace gw {
 
 static const ParamDef kDefs[] = {
 #define X(id,key,name,lo,hi,def,mid,unit,type,mask,sec,ch) { key, name, (float)(lo), (float)(hi), (float)(def), (float)(mid), unit, PType::type, (uint32_t)(mask), Section::sec, ch },
-    FIRM_PARAMS (X)
+    GW_PARAMS (X)
 #undef X
 };
 
@@ -107,4 +107,4 @@ bool parseParam (int e, int p, const std::string& t, float& out)
     out = m ? macroNorm (*m, v) : std::clamp (v, d.min, d.max);
     return true;
 }
-} // namespace firm
+} // namespace gw

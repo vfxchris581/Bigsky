@@ -2,7 +2,7 @@
 // weighting the later taps makes the reverb open up after the note. The result pours into an 8-line tank.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class BloomEngine : public Algorithm {
 public:
     static constexpr int S = 8;

@@ -3,7 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "../Parameters/ParameterTable.h"
 
-namespace firm {
+namespace gw {
 
 enum MidiTarget { kPresetNext = 1000, kPresetPrev, kPresetSelect };
 
@@ -38,4 +38,4 @@ private:
     std::atomic<const Table*> live { nullptr }; std::unique_ptr<Table> current; std::vector<Old> old;
     std::atomic<int> learning { -1 }, learned { -1 };
 };
-} // namespace firm
+} // namespace gw

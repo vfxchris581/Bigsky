@@ -1,2 +1,2 @@
 #pragma once
-namespace firm { bool isStandalone(); void showAudioSettings(); }
+namespace gw { bool isStandalone(); void showAudioSettings(); }

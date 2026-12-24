@@ -1,7 +1,7 @@
 #include "Controls.h"
 #include "BinaryData.h"
 
-namespace firm {
+namespace gw {
 using namespace juce;
 
 // Embedded fonts, shared by every open editor and released with the last one.
@@ -142,4 +142,4 @@ std::unique_ptr<ParamControl> makeControl (Processor& p, int i)
 {
     switch (paramDef (i).type) { case PType::Choice: return std::make_unique<Selector> (p, i); case PType::Bool: return std::make_unique<Lamp> (p, i); default: return std::make_unique<Knob> (p, i, Knob::Small); }
 }
-} // namespace firm
+} // namespace gw

@@ -1,6 +1,6 @@
 #pragma once
 #include "Core.h"
-namespace firm {
+namespace gw {
 
 struct OnePole { // lowpass
     float a = 1, z = 0;
@@ -68,4 +68,4 @@ private:
     double s[2][4][4] {}, d1 = 0, ph = 0;
 };
 
-} // namespace firm
+} // namespace gw

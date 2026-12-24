@@ -2,7 +2,7 @@
 // The ensemble sings through a morphing five-formant vowel bank, then into a 16-line hall.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class ChoraleEngine : public Algorithm {
 public:
     static constexpr int V = 8, F = 5;

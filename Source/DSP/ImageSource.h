@@ -1,7 +1,7 @@
 // Image-source model of a rectangular room, producing tap delays, gains and a tone group per ear.
 #pragma once
 #include "Network.h"
-namespace firm {
+namespace gw {
 
 struct RoomGeometry {
     double dim[3] { 8, 6, 3 }, src[3] { 2, 3, 1.5 }, lis[3] { 6, 3, 1.5 };
@@ -57,4 +57,4 @@ private:
     struct Path { float dist, g, side; short b; };
     Path paths[kMaxPaths];
 };
-} // namespace firm
+} // namespace gw

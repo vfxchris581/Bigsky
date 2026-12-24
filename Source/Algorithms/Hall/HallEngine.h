@@ -2,7 +2,7 @@
 // nested inside every line, so echo density keeps building throughout the tail.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class HallEngine : public Algorithm {
 public:
     void prepare (double f) override

@@ -8,10 +8,10 @@
 #include <vector>
 #if defined(__SSE__) || defined(_M_X64) || defined(__x86_64__)
  #include <immintrin.h>
- #define FIRM_X86 1
+ #define GW_X86 1
 #endif
 
-namespace firm {
+namespace gw {
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kChunk = 32;              // control-rate period; engines never see more than this many samples
@@ -23,7 +23,7 @@ inline float clamp01 (float x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 // Flush-to-zero for the lifetime of a process call, restoring the host's mode afterwards.
 class DenormalGuard {
 public:
-#if FIRM_X86
+#if GW_X86
     DenormalGuard() : old (_mm_getcsr()) { _mm_setcsr (old | 0x8040); }
     ~DenormalGuard() { _mm_setcsr (old); }
     unsigned old;
@@ -150,4 +150,4 @@ struct Lfo {
     }
 };
 
-} // namespace firm
+} // namespace gw

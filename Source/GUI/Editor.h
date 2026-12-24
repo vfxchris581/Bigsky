@@ -1,7 +1,7 @@
 #pragma once
 #include "Browser.h"
 #include "MidiPage.h"
-namespace firm {
+namespace gw {
 
 class Horizon : public juce::Component               // display window: engine, preset facts and the living tail
 {

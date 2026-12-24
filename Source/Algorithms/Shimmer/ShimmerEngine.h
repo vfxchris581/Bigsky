@@ -2,7 +2,7 @@
 // diverts part of two lines into the pitch voices, so octaves stack as the tail decays without ever running away.
 #pragma once
 #include "../Algorithm.h"
-namespace firm {
+namespace gw {
 class ShimmerEngine : public Algorithm {
 public:
     void prepare (double f) override

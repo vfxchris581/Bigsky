@@ -5,7 +5,7 @@
 #include <atomic>
 #include "../Algorithms/Algorithm.h"
 
-namespace firm {
+namespace gw {
 
 // Speaker-cabinet voicing built from resonances and steep roll-offs, for direct recording.
 class CabFilter {
@@ -73,4 +73,4 @@ private:
     double fs = 48000; float freeze = 0, infinite = 0, limiter = 1, limRel = 0, monoSrc[3] {}; Ramp dry, bypass, wetByp, inLL, inLR, inRL, inRR, outG; bool protect = true;
 };
 
-} // namespace firm
+} // namespace gw
